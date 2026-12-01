@@ -30,21 +30,61 @@ function bk_g_paid_statuses() {
 	}
 	$out  = array_map( static fn( $s ) => 'wc-' . $s, wc_get_is_paid_statuses() );
 	$core = array( 'wc-pending', 'wc-processing', 'wc-on-hold', 'wc-completed', 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-checkout-draft' );
-	$no   = '/pend|wait|espera|fail|fall|cancel|anul|reemb|refund|rechaz|declin|draft|borrador|devol|return|expir|venc/i';
 	$all  = function_exists( 'bk_g_all_statuses' ) ? bk_g_all_statuses() : array();
-	$lbl  = wc_get_order_statuses();
+	$lbl  = bk_g_status_labels();
 	foreach ( $all as $st ) {
 		if ( in_array( $st, $core, true ) || in_array( $st, $out, true ) ) {
 			continue;
 		}
-		$name = $st . ' ' . ( $lbl[ $st ] ?? '' );
-		if ( ! preg_match( $no, remove_accents( $name ) ) ) {
+		if ( bk_g_status_is_paid_name( $st . ' ' . ( $lbl[ $st ] ?? '' ) ) ) {
 			$out[] = $st;
 		}
 	}
 	$out = array_values( array_unique( (array) apply_filters( 'bk_g_paid_statuses', $out ) ) );
 	return $out;
 }
+
+/**
+ * ¿El nombre interno + etiqueta de un estado propio (de pasarela/plugin) dice que el pago se aprobó?
+ * Solo cuenta si lo dice claramente ("Transacción Aprobada", "approved", "pagado"…) y nunca si suena a fallido,
+ * cancelado, rechazado, pendiente… (2026-12-01: los fallidos/cancelados propios no deben contar en "Faltan por marcar").
+ *
+ * @param string $name Nombre interno y etiqueta.
+ * @return bool
+ */
+function bk_g_status_is_paid_name( $name ) {
+	$n = strtolower( remove_accents( str_replace( array( '-', '_' ), ' ', (string) $name ) ) );
+	if ( preg_match( '/\bno\b|pend|wait|espera|fail|fall|cancel|anul|reemb|refund|rechaz|declin|denied|deneg|draft|borrador|devol|return|expir|venc|error|abandon|reject/', $n ) ) {
+		return false;
+	}
+	return (bool) preg_match( '/aprob|approv|pagad|paid|complet|exitos|success|acept|accept|confirm/', $n );
+}
+
+/**
+ * Etiquetas de los estados de pedido. En la API rápida los estados de otros plugins no están registrados, así que se
+ * usan las últimas etiquetas vistas en una carga completa (opción bk_g_status_labels).
+ *
+ * @return array<string,string>
+ */
+function bk_g_status_labels() {
+	$saved = (array) get_option( 'bk_g_status_labels', array() );
+	return array_merge( $saved, function_exists( 'wc_get_order_statuses' ) ? wc_get_order_statuses() : array() );
+}
+
+add_action(
+	'wp_loaded',
+	static function () {
+		if ( defined( 'BK_FAST_REST_ON' ) || ! function_exists( 'wc_get_order_statuses' ) ) {
+			return;
+		}
+		$saved  = (array) get_option( 'bk_g_status_labels', array() );
+		$merged = array_merge( $saved, wc_get_order_statuses() );
+		if ( $merged !== $saved ) {
+			update_option( 'bk_g_status_labels', $merged, false );
+		}
+	},
+	99
+);
 
 /**
  * Estados que entran en "Faltan por marcar".

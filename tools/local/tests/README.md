@@ -7,7 +7,7 @@ Rutas asumidas: `BK_LOCAL=/tmp/claude-0/bk-local` (ajustar en los scripts si cam
 php tools/local/tests/seed-cards.php     # galerías, destacado, oferta, talla agotada
 php tools/local/tests/seed-shop.php      # ~60 productos con nombres/precios/categorías reales
 php tools/local/tests/seed-orders.php    # pedidos de ejemplo, usuaria "gestora" (rol Gestor de tienda)
-cd tools/local/tests && for t in shop cards sc ac gestion envio productos tienda-paginas paginas adminmenu seguridad gestion16 seo ronda17 ronda171 ronda172 pedidos-nuevos ronda176 ronda177 ronda178 ronda179 ronda180 ronda181 ronda182 ronda184 ronda185 ronda186 ronda187 ronda188 ronda189 ronda1812 ronda1814 ronda1815 ronda1817 ronda1822 ronda1824 ronda1825 ronda1826 ronda1827 ronda1830 ronda1831 ronda1832 ronda1833 ronda1834 seguridad2 ronda1840 ronda1841 ronda1842 ronda1846 ronda1847 ronda1850 ronda1851 ronda1852; do NODE_PATH=$(npm root -g) node $t.js; done
+cd tools/local/tests && for t in shop cards sc ac gestion envio productos tienda-paginas paginas adminmenu seguridad gestion16 seo ronda17 ronda171 ronda172 pedidos-nuevos ronda176 ronda177 ronda178 ronda179 ronda180 ronda181 ronda182 ronda184 ronda185 ronda186 ronda187 ronda188 ronda189 ronda1812 ronda1814 ronda1815 ronda1817 ronda1822 ronda1824 ronda1825 ronda1826 ronda1827 ronda1830 ronda1831 ronda1832 ronda1833 ronda1834 seguridad2 ronda1840 ronda1841 ronda1842 ronda1846 ronda1847 ronda1850 ronda1851 ronda1852 ronda1855; do NODE_PATH=$(npm root -g) node $t.js; done
 ```
 
 | Suite | Qué prueba | Comprobaciones |
@@ -63,6 +63,7 @@ cd tools/local/tests && for t in shop cards sc ac gestion envio productos tienda
 | `ronda1850.js` | "Faltan por marcar" junto a Pedidos (números = servidor, filtrar, marcar baja el número, "Ver todos", enlace directo, 390 px) + estado propio "aprobada" cuenta en la meta y "espera de pago" no | 18 |
 | `ronda1851.js` | Detalle del pedido en media pantalla: ancho 960/800 px, dos columnas (pedido / clienta), total en el encabezado, barra de estado en una fila, check verde y guardar, 390 px en una columna sin desborde | 11 |
 | `ronda1852.js` | Número de pedidos DESPACHADOS de la clienta junto al nombre (check Despachado o Completado; cancelado no cuenta; sin despachados no sale; "1" gris, 2+ azul; pequeño y en la misma línea) | 6 |
+| `ronda1855.js` | Estados propios de pasarelas: solo cuentan si el nombre dice aprobado (también con la etiqueta guardada para la API rápida); rechazados, fallidos, cancelados, "no aprobada" y sin nombre claro no cuentan en "Faltan por marcar" ni en la meta | 11 |
 | `seguridad2.js` | Sin sesión: reseñas con nombre corto y sin Gravatar, comentarios sin nombre/enlace/avatar, páginas/fotos/productos sin número de usuario; con sesión del equipo todo completo | 9 |
 
 Capturas de la Ayuda: `NODE_PATH=$(npm root -g) node ../help-shots.js` (escribe `buckler-core/assets/img/ayuda/*.webp`).
