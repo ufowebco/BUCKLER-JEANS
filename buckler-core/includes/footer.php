@@ -135,7 +135,7 @@ function bk_shortcode_footer( $atts ) {
 		<div class="bk-footer__main">
 			<div class="bk-footer__brand">
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="bk-footer__logo" aria-label="<?php echo esc_attr( bk_config( 'brand' ) . ' – ' . __( 'Inicio', 'buckler-core' ) ); ?>">
-					<?php echo bk_upload_img( (string) bk_config( 'logo_light' ), '', array( 'width' => 1920, 'height' => 355, 'sizes' => '180px' ) ); // phpcs:ignore ?>
+					<?php echo bk_upload_img( (string) bk_config( 'logo_light' ), '', array( 'width' => 1920, 'height' => 355, 'sizes' => '180px', 'bk_size' => 'medium_large' ) ); // phpcs:ignore ?>
 				</a>
 				<p><?php esc_html_e( 'Jeans y prendas en denim para mujer, en tallas 6 a 24. Somos tienda online y enviamos a toda Colombia.', 'buckler-core' ); ?></p>
 				<ul class="bk-social">

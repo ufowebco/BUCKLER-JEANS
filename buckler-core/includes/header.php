@@ -172,7 +172,8 @@ function bk_shortcode_header( $atts ) {
 			'fetchpriority' => 'high',
 			'width'         => 1920,
 			'height'        => 355,
-			'sizes'         => '180px',
+			'sizes'         => '(min-width: 861px) 190px, 165px',
+			'bk_size'       => 'medium_large',
 		)
 	);
 	$is_home = is_front_page();

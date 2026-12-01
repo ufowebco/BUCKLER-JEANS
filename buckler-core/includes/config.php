@@ -166,9 +166,17 @@ function bk_upload_img( $path, $alt, $attrs = array() ) {
 		}
 		wp_cache_set( $key, $id, 'bk' );
 	}
+	$size = isset( $attrs['bk_size'] ) ? (string) $attrs['bk_size'] : 'medium'; // Tamaño del src (logos: medium_large).
+	unset( $attrs['bk_size'] );
 	$attrs = array_merge( array( 'alt' => $alt, 'loading' => 'lazy', 'decoding' => 'async' ), $attrs );
 	if ( $id ) {
-		return wp_get_attachment_image( (int) $id, 'medium', false, $attrs );
+		$html = wp_get_attachment_image( (int) $id, $size, false, $attrs );
+		// En producción algo le quita el srcset a las imágenes: se repone con los tamaños de la misma proporción para
+		// que en pantallas 2×/3× no se estire el src pequeño (el logo de 300 px se veía borroso a 184 px × 2).
+		if ( function_exists( 'bk_img_add_srcset' ) && ! empty( $attrs['sizes'] ) ) {
+			$html = bk_img_add_srcset( $html, (int) $id, $size, (string) $attrs['sizes'] );
+		}
+		return $html;
 	}
 	$html = '<img src="' . esc_url( $url ) . '"';
 	foreach ( $attrs as $k => $v ) {
