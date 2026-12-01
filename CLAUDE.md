@@ -157,7 +157,7 @@ cada módulo activo añade `bk-m-{clave}` al body (CSS/JS invasivo scoped a esa 
 clicks, banners, cards, shop, sidecart, gestion, video, sku_ref, abandoned, pages, cache, adminmenu, stats, discounts, emails. `define('BK_MODULES_ALL', true)` enciende todo
 (solo staging/local). Sin módulos de front no se encola nada. El detector de videos (Herramientas) funciona
 siempre: sirve para leer la clave real en producción con todo apagado.
-Versión actual 0.18.53 → `dist/buckler-core-0.18.53.zip` (`tools/build-plugin.sh`, valida versión + lint PHP/JS).
+Versión actual 0.18.54 → `dist/buckler-core-0.18.54.zip` (`tools/build-plugin.sh`, valida versión + lint PHP/JS).
 - `[bk_hero autoplay="6"]`: carrusel a ancho completo con el repeater ACF `banners_pagina_inicio`
   (opciones). Los subcampos PC/móvil/enlace se detectan desde la definición ACF (nombre o etiqueta).
   `<picture>`: PC 1920×1080 (16:9), móvil 1200×1200 (1:1), corte 767 px. Pausa al hover/foco y botón de pausa.
@@ -1027,6 +1027,12 @@ Versión actual 0.18.53 → `dist/buckler-core-0.18.53.zip` (`tools/build-plugin
   despachado = check "Despachado" (`bk_g_fields()['despachado']`, valores BK_G_TRUE; sin cancelados/reembolsados/
   fallidos) o estado Completado. Sin despachados → no sale número; título "N pedidos despachados en su historial".
   "Pedidos de esta clienta" (detalle) sigue contando todos. ronda1852.js (6).
+- **0.18.54 (2026-12-01): vuelven los banners de agosto** (fin de Black Friday; decisión del cliente). `banner-import.php`:
+  lote `2026_12` con imágenes que ya están en la Mediateca (`pc_id`/`mo_id`: 4289/4290 "Moda | Comodidad | Estilo",
+  4285/4286 "Aquí está tu nuevo favorito", 4287/4288 dos modelos en falda), alt si estaba vacío, enlaces /tienda/?nuevo=1;
+  si falta una imagen → `error: falta la imagen N` y no cambia nada. Filtro `bk_bi_batch` (pruebas). Los de Black Friday
+  (5821–5826) y los de septiembre (Amor y Amistad, con descuentos vencidos: no usar) siguen en la Mediateca.
+  `assets/banners/2026-11` borrado del plugin.
 - Gestión de tienda (`includes/gestion/`, módulo gestion) en **/gestion-tienda/** (decisión del cliente):
   página independiente (no carga tema/Divi), login requerido, capacidad `bk_gestion` (rol `bk_gestor`
   "Gestor de tienda", también admin y shop_manager; se crea al guardar módulos). La gestora no entra a wp-admin.

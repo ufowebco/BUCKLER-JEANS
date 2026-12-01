@@ -18,13 +18,24 @@ defined( 'ABSPATH' ) || exit;
  * @return array{id:string,dir:string,slides:array}
  */
 function bk_bi_batch() {
+	return (array) apply_filters( 'bk_bi_batch', bk_bi_batch_default() );
+}
+
+/**
+ * Lote por defecto.
+ *
+ * @return array
+ */
+function bk_bi_batch_default() {
+	// 2026-12-01: fin de Black Friday → vuelven los banners de agosto (ya están en la Mediateca), sin descuentos.
+	// El lote 2026_11 (Black Friday) ya quedó en "done"; sus imágenes siguen en la Mediateca.
 	return array(
-		'id'     => '2026_11',
-		'dir'    => BK_DIR . 'assets/banners/2026-11/',
+		'id'     => '2026_12',
+		'dir'    => '',
 		'slides' => array(
-			array( 'pc' => 'banner-principal-01-desktop.webp', 'mo' => 'banner-principal-01-mobile.webp', 'link' => '/tienda/?nuevo=1', 'alt' => 'Hoy es un buen día para renovar tu clóset. Más moda, menor precio.' ),
-			array( 'pc' => 'banner-principal-02-desktop.webp', 'mo' => 'banner-principal-02-mobile.webp', 'link' => '/tienda/', 'alt' => '¡No lo pienses tanto, aprovecha el 25 %!' ),
-			array( 'pc' => 'banner-principal-03-desktop.webp', 'mo' => 'banner-principal-03-mobile.webp', 'link' => '/tienda/', 'alt' => 'Tus favoritos tienen descuento. Tiempo limitado.' ),
+			array( 'pc_id' => 4289, 'mo_id' => 4290, 'link' => '/tienda/?nuevo=1', 'alt' => 'Moda, comodidad y estilo en jeans Buckler' ),
+			array( 'pc_id' => 4285, 'mo_id' => 4286, 'link' => '/tienda/?nuevo=1', 'alt' => 'Aquí está tu nuevo favorito' ),
+			array( 'pc_id' => 4287, 'mo_id' => 4288, 'link' => '/tienda/?nuevo=1', 'alt' => 'Dos modelos con faldas de denim Buckler' ),
 		),
 	);
 }
@@ -63,6 +74,18 @@ function bk_bi_run( $id ) {
 	foreach ( $b['slides'] as $i => $s ) {
 		$row = array( 'link' => home_url( $s['link'] ), 'alt' => $s['alt'] );
 		foreach ( array( 'pc', 'mo' ) as $k ) {
+			if ( ! empty( $s[ $k . '_id' ] ) ) { // Imagen que ya está en la Mediateca.
+				$att = (int) $s[ $k . '_id' ];
+				if ( ! get_post( $att ) || 'attachment' !== get_post_type( $att ) ) {
+					update_option( 'bk_banner_import_' . $b['id'], 'error: falta la imagen ' . $att, false );
+					return;
+				}
+				if ( '' === (string) get_post_meta( $att, '_wp_attachment_image_alt', true ) ) {
+					update_post_meta( $att, '_wp_attachment_image_alt', $s['alt'] );
+				}
+				$row[ $k ] = $att;
+				continue;
+			}
 			$file = $s[ $k ];
 			if ( empty( $ids[ $file ] ) || ! get_post( $ids[ $file ] ) ) {
 				$tmp = wp_tempnam( $file );
