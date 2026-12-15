@@ -116,6 +116,10 @@ function bk_pages_optimize_html( $html, $route ) {
 		$html
 	);
 	$html = bk_strip_element( (string) $html, '#<div\b[^>]*\bclass=(["\'])pswp\1[^>]*>#i' ); // Visor PhotoSwipe (franja bajo el footer).
+	// CSS de emergencia de Divi escrito dentro del HTML cuando aún no generó su archivo de esa página (pasa tras vaciar la
+	// caché): ~108 KB con anchos !important para li.product que achicaban las tarjetas en pantallas de 480–980 px
+	// (p. ej. Windows con pantalla dividida). Los estilos enlazados de Divi ya se quitan en la dieta.
+	$html = (string) preg_replace( '#<style\b[^>]*\bclass=(["\'])[^"\']*\bet-(?:divi-dynamic-css-fallback|vb-global-data)\b[^"\']*\1[^>]*>.*?</style>#is', '', (string) $html );
 	$html = bk_pages_maybe_drop_jquery( (string) $html, $route );
 	if ( $delayed ) {
 		$html = str_replace( '</body>', bk_delay_loader() . "\n</body>", (string) $html );

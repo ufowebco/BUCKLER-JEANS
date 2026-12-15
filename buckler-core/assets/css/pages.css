@@ -574,13 +574,20 @@ body.bk-doc .bk-woo--account .woocommerce-pagination { display: flex; gap: 10px;
 .bk-404 form input[type="search"] { flex: 1; }
 
 /* --- Responsive --------------------------------------------------------------- */
+/* Ficha: dos columnas (foto | compra) desde 640 px; antes pasaba a una sola columna desde 960 px y en pantallas
+   divididas (Windows, tabletas) la foto ocupaba todo el ancho y el precio y las tallas quedaban muy abajo. */
 @media (max-width: 960px) {
+	.bk-pdp :has(> .bk-pg) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; }
+}
+@media (max-width: 639px) {
 	.bk-pdp :has(> .bk-pg) { grid-template-columns: minmax(0, 1fr); }
 	.bk-pdp :has(> .bk-pg) > .bk-pg, .bk-pdp :has(> .bk-pg) > .summary { grid-column: 1; grid-row: auto; }
 	.bk-pdp :has(> .bk-pg) > .summary { position: static; margin-top: 20px !important; }
 	.bk-pg { margin-inline: calc(-1 * clamp(16px, 4vw, 48px)); }
 	.bk-pg__track { border-radius: 0; }
 	.bk-pg__thumbs { padding-inline: clamp(16px, 4vw, 48px); }
+}
+@media (max-width: 960px) {
 	.bk-woo--checkout form.checkout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
 	.bk-doc .woocommerce .woocommerce-billing-fields__field-wrapper,
 	.bk-doc .woocommerce .woocommerce-shipping-fields__field-wrapper,

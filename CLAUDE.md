@@ -157,7 +157,7 @@ cada módulo activo añade `bk-m-{clave}` al body (CSS/JS invasivo scoped a esa 
 clicks, banners, cards, shop, sidecart, gestion, video, sku_ref, abandoned, pages, cache, adminmenu, stats, discounts, emails. `define('BK_MODULES_ALL', true)` enciende todo
 (solo staging/local). Sin módulos de front no se encola nada. El detector de videos (Herramientas) funciona
 siempre: sirve para leer la clave real en producción con todo apagado.
-Versión actual 0.18.56 → `dist/buckler-core-0.18.56.zip` (`tools/build-plugin.sh`, valida versión + lint PHP/JS).
+Versión actual 0.18.57 → `dist/buckler-core-0.18.57.zip` (`tools/build-plugin.sh`, valida versión + lint PHP/JS).
 - `[bk_hero autoplay="6"]`: carrusel a ancho completo con el repeater ACF `banners_pagina_inicio`
   (opciones). Los subcampos PC/móvil/enlace se detectan desde la definición ACF (nombre o etiqueta).
   `<picture>`: PC 1920×1080 (16:9), móvil 1200×1200 (1:1), corte 767 px. Pausa al hover/foco y botón de pausa.
@@ -1045,6 +1045,15 @@ Versión actual 0.18.56 → `dist/buckler-core-0.18.56.zip` (`tools/build-plugin
   en pantallas 2×/3×. `bk_upload_img()` acepta `bk_size` (tamaño del src; logos `medium_large` 768 px) y repone el srcset
   con `bk_img_add_srcset()` cuando hay `sizes`. Header `sizes` "(min-width: 861px) 190px, 165px". Los originales (1920×355
   WebP, 26 KB) están nítidos.
+- **0.18.57 (2026-12-15): pantallas divididas (Windows 683/768/960 px).** Auditoría en producción: en **Línea Curvy** las
+  tarjetas medían 63–139 px dentro de celdas de 222–308 px. Causa: Divi imprime `<style class="et-divi-dynamic-css-fallback">`
+  (~108 KB, cuando aún no generó el archivo de esa página, p. ej. tras vaciar la caché) con
+  `.woocommerce-page ul.products li.product:nth-child(n){width:28.333%|45.25% !important}` entre 480 y 980 px, más
+  específico que el `width:auto !important` de cards.css. Arreglo doble: `bk_pages_optimize_html()` quita los `<style>` con
+  clase `et-divi-dynamic-css-fallback` / `et-vb-global-data` (Curvy 372 → 264 KB) y cards.css sube la especificidad
+  (`.bk-grid__item.bk-grid__item:nth-child(n)`, `li.product.product:nth-child(n)`, + `clear:none`). **Ficha:** dos
+  columnas (foto | compra) desde 640 px (antes una sola columna desde 960 px: precio a 1.400 px de alto); una columna
+  solo por debajo de 640 px. Verificado sobre producción reemplazando la hoja combinada (`bk-cache/bk-*.css`) con Playwright.
 - Gestión de tienda (`includes/gestion/`, módulo gestion) en **/gestion-tienda/** (decisión del cliente):
   página independiente (no carga tema/Divi), login requerido, capacidad `bk_gestion` (rol `bk_gestor`
   "Gestor de tienda", también admin y shop_manager; se crea al guardar módulos). La gestora no entra a wp-admin.
