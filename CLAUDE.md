@@ -157,7 +157,7 @@ cada módulo activo añade `bk-m-{clave}` al body (CSS/JS invasivo scoped a esa 
 clicks, banners, cards, shop, sidecart, gestion, video, sku_ref, abandoned, pages, cache, adminmenu, stats, discounts, emails. `define('BK_MODULES_ALL', true)` enciende todo
 (solo staging/local). Sin módulos de front no se encola nada. El detector de videos (Herramientas) funciona
 siempre: sirve para leer la clave real en producción con todo apagado.
-Versión actual 0.18.57 → `dist/buckler-core-0.18.57.zip` (`tools/build-plugin.sh`, valida versión + lint PHP/JS).
+Versión actual 0.18.58 → `dist/buckler-core-0.18.58.zip` (`tools/build-plugin.sh`, valida versión + lint PHP/JS).
 - `[bk_hero autoplay="6"]`: carrusel a ancho completo con el repeater ACF `banners_pagina_inicio`
   (opciones). Los subcampos PC/móvil/enlace se detectan desde la definición ACF (nombre o etiqueta).
   `<picture>`: PC 1920×1080 (16:9), móvil 1200×1200 (1:1), corte 767 px. Pausa al hover/foco y botón de pausa.
@@ -1054,6 +1054,18 @@ Versión actual 0.18.57 → `dist/buckler-core-0.18.57.zip` (`tools/build-plugin
   (`.bk-grid__item.bk-grid__item:nth-child(n)`, `li.product.product:nth-child(n)`, + `clear:none`). **Ficha:** dos
   columnas (foto | compra) desde 640 px (antes una sola columna desde 960 px: precio a 1.400 px de alto); una columna
   solo por debajo de 640 px. Verificado sobre producción reemplazando la hoja combinada (`bk-cache/bk-*.css`) con Playwright.
+- **0.18.58 (2026-12-22, auditoría SEO + UX, instalada):** rastreo de 228 URL (190 fichas: 0 errores, 0 sin título/descr./H1/Product/
+  alt) y `tools/ux-audit.js` (0 errores JS, CLS ≤ 0,004, LCP < 2 s, sin desborde). `includes/pages/seo-cats.php` (filtro
+  `bk_seo_prendas`; solo con `category_links` 'filters'): **/linea-x/?prenda=clave** (una prenda válida y ningún otro filtro) ya
+  es indexable, con canonical, título ("Jeans plus size para mujer, tallas 14 a 24") y descripción propios; las categorías, que
+  algo ajeno manda a /tienda/, van a su equivalente (filtro `wp_redirect` 998: solo corrige el destino, no crea
+  redirecciones); `/product_cat-sitemap1.xml` propio con las 14 páginas por prenda (el de SEOPress listaba 27 categorías que
+  redirigen). seo.php: fichas de nombre largo → "Nombre · Curvy · REF X" sin marca (12 grupos de títulos repetidos), REF en la
+  descripción, descripción en FAQ y políticas, JSON-LD OnlineStore en el inicio. `bk_soft_spaces()`: los &nbsp; pegados desde
+  Word cortaban palabras a la mitad en políticas y FAQ. seo.js 22. Entorno local rehecho: instalar `mariadb-server`,
+  `BK_MODULES_ALL`, `bk_xmas_mode` off y fotos de relleno; en paginas.js "GTM espera a la primera interacción" es
+  intermitente (el cursor de Playwright dispara pointermove) y "srcset" falla con fotos de relleno.
+  Video de Navidad (historia 1080×1920) hecho con HTML + Playwright + ffmpeg; fuentes en `docs/video-navidad/`.
 - Gestión de tienda (`includes/gestion/`, módulo gestion) en **/gestion-tienda/** (decisión del cliente):
   página independiente (no carga tema/Divi), login requerido, capacidad `bk_gestion` (rol `bk_gestor`
   "Gestor de tienda", también admin y shop_manager; se crea al guardar módulos). La gestora no entra a wp-admin.

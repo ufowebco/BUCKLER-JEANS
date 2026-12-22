@@ -18,9 +18,18 @@ const B = 'http://localhost:8899';
   const good = (h, re) => h.title.length <= 70 && re.test(h.title) && /\| Buckler Jeans$/.test(h.title) && h.desc.length >= 70 && h.desc.length <= 155 && !/…$/.test(h.desc) && h.ogt === h.title && h.ogd === h.desc && h.nDesc === 1 && h.nTitle === 1;
   let h = await head('/shop/');
   ok(good(h, /^Tienda de jeans/), `tienda: "${h.title}" / ${h.desc.length} car.`);
-  for (const [u, re] of [['/linea-slim/', /^Línea Slim/], ['/linea-curvy/', /^Línea Curvy: jeans plus size/], ['/linea-curvy/?prenda=jeans', /^Línea Curvy: jeans para mujer/], ['/sales/', /^¡Sale!/], ['/shop/?nuevo=1', /^Lo nuevo/], ['/?s=jean&post_type=product', /^Resultados para "jean"/]]) {
+  for (const [u, re] of [['/linea-slim/', /^Línea Slim/], ['/linea-curvy/', /^Línea Curvy: jeans plus size/], ['/linea-curvy/?prenda=jeans', /^Jeans plus size para mujer, tallas 14 a 24/], ['/sales/', /^¡Sale!/], ['/shop/?nuevo=1', /^Lo nuevo/], ['/?s=jean&post_type=product', /^Resultados para "jean"/]]) {
     h = await head(u); ok(good(h, re), `${u}: "${h.title}" / ${h.desc.length} car.`);
   }
+  // Páginas por prenda (seo-cats.php).
+  const raw = async (u) => (await fetch(B + u)).text();
+  let x = await raw('/linea-curvy/?prenda=jeans&utm_source=x');
+  ok(/rel="canonical" href="[^"]*\/linea-curvy\/\?prenda=jeans"/.test(x) && !/noindex/.test(x.split('</head>')[0]), 'prenda: indexable y con canonical propio');
+  x = await raw('/linea-curvy/?prenda=jeans&talla=16');
+  ok(/noindex/.test(x.split('</head>')[0]), 'prenda + otro filtro: noindex');
+  x = await raw('/product_cat-sitemap1.xml');
+  ok(/linea-slim\/\?prenda=jeans/.test(x) && !/product-category/.test(x), 'mapa del sitio con páginas por prenda');
+  ok(/"@type":"OnlineStore"/.test(await raw('/')), 'inicio: JSON-LD de la tienda');
   await p.goto(B + '/shop/?linea=slim'); const purl = await p.locator('.bk-card a').first().getAttribute('href');
   h = await head(new URL(purl).pathname);
   ok(!/REF:|Jenas/.test(h.title) && /· Línea (Slim|Curvy)/.test(h.title) && /\| Buckler Jeans$/.test(h.title) && h.title.length <= 70, `ficha: título con el nombre primero "${h.title}"`);

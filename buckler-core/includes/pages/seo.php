@@ -103,16 +103,22 @@ function bk_seo_meta( $route ) {
 		$parts = array_filter( array( $name, $line ? $line['label'] : '' ) );
 		$title = implode( ' · ', $parts );
 		if ( $sku && mb_strlen( $title . ' · REF ' . $sku . ' | ' . $brand ) <= 70 ) {
-			$title .= ' · REF ' . $sku;
+			$title .= ' · REF ' . $sku . ' | ' . $brand;
+		} elseif ( $sku ) {
+			// Nombre largo: la REF en lugar de la marca. Sin ella, los modelos con el mismo nombre repetían título.
+			$tail  = ( $line ? ' · ' . trim( str_replace( 'Línea', '', $line['label'] ) ) : '' ) . ' · REF ' . $sku;
+			$title = bk_seo_trim( $name, max( 25, 70 - mb_strlen( $tail ) ) ) . $tail;
+		} else {
+			$title .= ' | ' . $brand;
 		}
-		$out['title']      = $title . ' | ' . $brand;
+		$out['title']      = $title;
 		$out['keep_title'] = '' !== bk_seo_manual( 'title', $p->get_id() );
 		$manual            = bk_seo_manual( 'desc', $p->get_id() );
 		if ( '' !== $manual ) {
 			$out['desc'] = bk_seo_trim( $manual );
 		} else {
 			$sizes = $line ? ( $lines[ $line['slug'] ]['sizes'] ?? '' ) : '';
-			$intro = $name . ( $line ? ' de la ' . $line['label'] : '' ) . ( $sizes ? ', ' . mb_strtolower( $sizes ) : '' ) . '. ';
+			$intro = $name . ( $sku ? ' (REF ' . $sku . ')' : '' ) . ( $line ? ' de la ' . $line['label'] : '' ) . ( $sizes ? ', ' . mb_strtolower( $sizes ) : '' ) . '. ';
 			$body  = $p->get_short_description() ? $p->get_short_description() : $p->get_description();
 			$body        = trim( wp_strip_all_tags( $body ) );
 			$out['desc'] = '' !== $body ? bk_seo_trim( $intro . $body ) : bk_seo_desc( $intro );
@@ -165,6 +171,14 @@ function bk_seo_meta( $route ) {
 					}
 				}
 			}
+			if ( $name ) { // Página por prenda: lo escrito a mano en SEOPress es de la línea, no de la prenda.
+				$out['keep_title'] = false;
+				$manual            = '';
+				$noun              = $name . ( $curvy ? ' plus size' : '' ) . ' para mujer, ' . mb_strtolower( $l['sizes'] );
+				$out['title']      = $noun . ' | ' . $brand;
+				$out['desc']       = bk_seo_desc( $noun . ', de la ' . $l['label'] . '.' );
+				return $out;
+			}
 			$what          = $name ? $name : ( $curvy ? 'Jeans plus size' : 'Jeans y denim' );
 			$out['title']  = $l['label'] . ': ' . mb_strtolower( $what ) . ' para mujer, ' . mb_strtolower( $l['sizes'] ) . ' | ' . $brand;
 			if ( mb_strlen( $out['title'] ) > 70 ) {
@@ -188,6 +202,20 @@ function bk_seo_meta( $route ) {
 		}
 		$out['title'] = 'Tienda de jeans y ropa en denim para mujer | ' . $brand;
 		$out['desc']  = $manual ? bk_seo_trim( $manual ) : bk_seo_desc( 'Jeans, faldas, sets y chaquetas en denim para mujer: Línea Slim (tallas 6 a 12) y Línea Curvy (14 a 24).' );
+		return $out;
+	}
+
+	if ( 'faq' === $route || 'policy' === $route ) {
+		$id     = get_queried_object_id();
+		$manual = bk_seo_manual( 'desc', $id );
+		$post   = get_post( $id );
+		if ( $manual ) {
+			$out['desc'] = bk_seo_trim( $manual );
+		} elseif ( 'faq' === $route ) {
+			$out['desc'] = 'Resolvemos tus dudas sobre tallas, envíos, medios de pago y cambios en ' . $brand . ', moda en denim para mujer.';
+		} elseif ( $post ) {
+			$out['desc'] = bk_seo_trim( bk_soft_spaces( get_the_title( $post ) ) . ' de ' . $brand . '. ' . bk_policy_text( $post ) );
+		}
 		return $out;
 	}
 
@@ -455,6 +483,18 @@ function bk_seo_apply( $html, $route ) {
 			: (string) preg_replace_callback( '#</head>#i', static fn() => '<title>' . $t . "</title>\n</head>", $head, 1 );
 		$head = bk_seo_set_meta( $head, 'property', 'og:title', $m['title'] );
 		$head = bk_seo_set_meta( $head, 'name', 'twitter:title', $m['title'], true );
+	}
+	// Página por prenda: canonical propio (SEOPress pone el de la línea).
+	$prenda = 'shop' === $route ? bk_seo_prenda_page() : array();
+	if ( $prenda ) {
+		$tag  = '<link rel="canonical" href="' . esc_url( $prenda['url'] ) . '">';
+		$re   = '#<link\b[^>]*\brel=(["\'])canonical\1[^>]*>#i';
+		$head = (string) preg_replace_callback( preg_match( $re, $head ) ? $re : '#</head>#i', static fn( $x ) => $tag . ( '</head>' === strtolower( $x[0] ) ? "\n</head>" : '' ), $head, 1 );
+		$head = bk_seo_set_meta( $head, 'property', 'og:url', $prenda['url'] );
+	}
+	if ( 'home' === $route && ! preg_match( '#"@type"\s*:\s*"(Organization|OnlineStore|ClothingStore)"#', $html ) ) {
+		$json = wp_json_encode( bk_seo_org_schema(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG );
+		$head = (string) preg_replace_callback( '#</head>#i', static fn() => '<script type="application/ld+json" id="bk-org-schema">' . $json . "</script>\n</head>", $head, 1 );
 	}
 	if ( $m['desc'] ) {
 		$head = bk_seo_set_meta( $head, 'name', 'description', $m['desc'] );

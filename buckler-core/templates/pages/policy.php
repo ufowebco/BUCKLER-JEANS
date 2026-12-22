@@ -13,7 +13,7 @@ $bk_others = get_posts( array( 'post_type' => 'politica-empresa', 'post_status' 
 	<?php bk_route_crumbs(); ?>
 	<?php while ( have_posts() ) : the_post(); ?>
 		<article class="bk-prose">
-			<h1 class="bk-page-title"><?php echo esc_html( trim( wp_strip_all_tags( get_the_title() ) ) ); ?></h1>
+			<h1 class="bk-page-title"><?php echo esc_html( trim( bk_soft_spaces( wp_strip_all_tags( get_the_title() ) ) ) ); ?></h1>
 			<?php echo bk_policy_text( get_post() ); // phpcs:ignore WordPress.Security.EscapeOutput -- wp_kses_post. ?>
 		</article>
 	<?php endwhile; ?>

@@ -19,6 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/speed.php';
 require_once __DIR__ . '/seo.php';
+require_once __DIR__ . '/seo-cats.php';
 
 add_filter( 'template_include', 'bk_pages_template', 100000 );
 add_action( 'wp_enqueue_scripts', 'bk_pages_assets', 30 );
@@ -1078,7 +1079,7 @@ function bk_faq_groups() {
 		}
 		$items = array();
 		foreach ( get_posts( $args ) as $p ) {
-			$a = function_exists( 'get_field' ) ? (string) get_field( 'respuesta_pregunta_frecuente', $p->ID ) : '';
+			$a = function_exists( 'get_field' ) ? bk_soft_spaces( get_field( 'respuesta_pregunta_frecuente', $p->ID ) ) : '';
 			$a = '' !== trim( wp_strip_all_tags( $a ) ) ? $a : (string) $p->post_content;
 			if ( '' !== trim( wp_strip_all_tags( $a ) ) ) {
 				$items[] = array( 'q' => get_the_title( $p ), 'a' => wpautop( wp_kses_post( $a ) ) );
@@ -1112,5 +1113,16 @@ function bk_policy_text( $post ) {
 	if ( '' === trim( wp_strip_all_tags( $text ) ) ) {
 		$text = (string) $post->post_content;
 	}
-	return wpautop( wp_kses_post( $text ) );
+	return wpautop( wp_kses_post( bk_soft_spaces( $text ) ) );
+}
+
+/**
+ * Espacios duros (&nbsp;) → normales: el texto pegado desde Word los trae entre todas las palabras y el navegador, sin
+ * dónde partir la línea, cortaba las palabras a la mitad en el celular.
+ *
+ * @param string $text HTML.
+ * @return string
+ */
+function bk_soft_spaces( $text ) {
+	return str_replace( array( '&nbsp;', '&#160;', "\xc2\xa0" ), ' ', (string) $text );
 }

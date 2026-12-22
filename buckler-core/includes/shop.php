@@ -98,6 +98,9 @@ function bk_shop_assets() {
  * @return array
  */
 function bk_shop_robots( $robots ) {
+	if ( function_exists( 'bk_seo_prenda_page' ) && bk_seo_prenda_page() ) {
+		return $robots; // /linea-x/?prenda=clave sin más filtros: página propia para Google (seo-cats.php).
+	}
 	foreach ( array( 'linea', 'prenda', 'talla', 'precio', 'oferta', 'orden', 'pg' ) as $p ) {
 		if ( isset( $_GET[ $p ] ) && '' !== $_GET[ $p ] && ( 'pg' !== $p || absint( $_GET[ $p ] ) > 1 ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			$robots['noindex'] = true;
